@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Godly parent quiz</title>
+<meta name="claude:search" content="A personality quiz set in the Percy Jackson books that tells you which god is your godly parent and which Camp Half-Blood cabin you'd sleep in. You answer about 20 everyday scenario questions, then see your top match, a runner-up, how your traits line up with your parent's, and whether you'd fit better at the Greek or the Roman camp, where a Roman-only war goddess can also turn up. It looks like Greek black-figure pottery: black drawings on clay orange, turning to clay on black at night. Also known as a demigod quiz, cabin sorting quiz or which god is your parent quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="meander" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="key" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M0 16H20V2H6V12H15V7H10" fill="none" stroke="var(--fig)" stroke-width="2.4"/></pattern></defs><rect width="100%" height="18" fill="url(#key)"/></svg>
+<main>
+
+<section id="start">
+  <svg class="hero" viewBox="0 0 400 230" role="img" aria-label="A hill with a lone pine tree above a row of small Greek temple cabins">
+    <circle cx="318" cy="52" r="26" fill="var(--fig)" opacity=".9"/>
+    <path d="M0 150 C70 120 120 70 200 72 C280 74 330 120 400 140 V230 H0Z" fill="var(--fig)" opacity=".35"/>
+    <path d="M0 170 C80 150 140 118 210 120 C290 122 340 150 400 162 V230 H0Z" fill="var(--fig)" opacity=".6"/>
+    <g fill="var(--fig)">
+      <rect x="197" y="74" width="6" height="24"/>
+      <path d="M200 22 L222 58 H208 L226 82 H174 L192 58 H178Z"/>
+    </g>
+    <g fill="var(--fig)" id="cabins"></g>
+    <rect x="0" y="214" width="400" height="16" fill="var(--fig)"/>
+  </svg>
+  <h1>Who is your godly parent?</h1>
+  <p class="lede">Twenty everyday questions, no obvious answers. You'll get your most likely parent, a runner-up, how you compare with their kids (no demigod is a perfect copy of their parent), and whether you'd fit best at the Greek camp or the Roman one.</p>
+  <div class="row">
+    <button class="go" id="begin">Start the quiz</button>
+    <button class="ghost" id="resume" hidden>Pick up where you left off</button>
+  </div>
+  <p class="small" style="margin-top:22px">An unofficial fan quiz based on how the gods and their kids are written in Rick Riordan's books.</p>
+</section>
+
+<section id="quiz" hidden>
+  <p class="small" id="count"></p>
+  <div class="bar"><i id="prog"></i></div>
+  <h2 class="q" id="qtext"></h2>
+  <div class="opts" id="opts"></div>
+  <div class="row"><button class="ghost" id="back">Back</button></div>
+</section>
+
+<section id="result" hidden></section>
+
+</main>
+<script src="data.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
