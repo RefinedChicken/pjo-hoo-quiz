@@ -54,7 +54,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .rank div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
 .rank s{text-decoration:none;display:block;height:10px;border-radius:99px;background:var(--fig)}
 .rank em{font-style:normal;text-align:right;color:var(--sub)}
-details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.drop{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;font-weight:600}
+.drop svg{width:24px;height:24px;flex:none;stroke-width:2.5;transition:transform .2s}
+.drop[aria-expanded=true] svg{transform:rotate(180deg)}
+.peek{max-height:104px;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
+button svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acts{display:flex;align-items:flex-start;gap:14px;margin:24px 0 12px}
+.acts svg{width:24px;height:24px}
+.acts .go{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:99px}
+.act{display:grid;justify-items:center;gap:5px;min-width:52px;padding:0;border:0;background:none;font-size:14px;font-weight:600;line-height:1.2}
+.act i{display:grid;place-items:center;width:48px;height:48px;border:2px solid var(--fig);border-radius:50%}
+.act svg{width:22px;height:22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chips span{background:var(--fig);color:var(--bg);border-radius:99px;padding:4px 12px;font-size:15px}
 a.go{display:inline-flex;align-items:center;text-decoration:none;border-radius:14px}

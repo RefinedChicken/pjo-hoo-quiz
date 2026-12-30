@@ -14,8 +14,8 @@ An unofficial Percy Jackson fan quiz that works out which god is most likely you
 - Your top match and a runner-up
 - Why you fit and where you differ from that god's kids
 - An overall card with your strongest traits and your best camp fit: Camp Half-Blood, Camp Jupiter or both, with your parent's Roman form where the books give one
-- **Save as image** makes a phone-sized (1080 × 1920) summary card to download
-- **Share** opens your device's share menu with your result and a link to the quiz, or copies them where there's no share menu
+- **Save** makes a phone-sized (1080 × 1920) summary card to download
+- **Share** opens your device's share menu with that card and a message linking to the quiz. Where there's no share menu, it copies the message instead
 
 The shared link is whatever address the quiz is served from. To always send people somewhere specific, set `SHARE_URL` at the top of `share.js`.
 

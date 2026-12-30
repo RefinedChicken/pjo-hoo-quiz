@@ -104,19 +104,30 @@ const QuizShare = (() => {
     return new Promise((ok, fail) => canvas.toBlob(b => b ? ok(b) : fail(new Error("Couldn't create the image")), "image/png"));
   }
 
-  // Opens the native share menu, or copies the message where there isn't one.
+  const fileName = r => `godly-parent-${r.name.toLowerCase()}.png`;
+
+  // Opens the native share menu with the card image and a message that links to
+  // the quiz. Where images can't be shared it sends just the message, and where
+  // there's no share menu it copies the message instead.
+  // Browsers only open the menu right after a tap, so the card must already be drawn.
   // Returns a line to show the user, or "" if there's nothing to say.
-  async function share(r) {
+  async function share(r, card) {
     const url = shareUrl();
     const msg = `I got ${r.name} (${r.home}) on the godly parent quiz. Who's yours?`;
+    // The link goes inside the text because some apps drop a separate link when there's an image.
+    const full = url ? `${msg} ${url}` : msg;
     if (navigator.share) {
-      try { await navigator.share(url ? { title: document.title, text: msg, url } : { title: document.title, text: msg }); return ""; }
+      let data = url ? { title: document.title, text: msg, url } : { title: document.title, text: msg };
+      if (card) {
+        const withCard = { files: [new File([card], fileName(r), { type: "image/png" })], text: full };
+        if (navigator.canShare?.(withCard)) data = withCard;
+      }
+      try { await navigator.share(data); return ""; }
       catch (e) { if (e.name === "AbortError") return ""; }
     }
-    const full = url ? `${msg} ${url}` : msg;
     try { await navigator.clipboard.writeText(full); return url ? "Copied your result and the quiz link." : "Copied your result."; }
     catch (e) { return `Couldn't open the share menu. Copy this instead: ${full}`; }
   }
 
-  return { makeCard, share };
+  return { makeCard, share, fileName };
 })();

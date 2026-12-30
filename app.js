@@ -6,6 +6,7 @@
   const KEY = "pj-godly-parent-v1";
 
   let summary = null; // what the current result says, for the card and share text
+  let cardReady = null; // promise of the card image, or null if it couldn't be drawn
   let cardUrl = "";
 
   let state = { screen: "start", i: 0, answers: Array(N).fill(null) };
@@ -48,6 +49,14 @@
     $("back").textContent = state.i === 0 ? "Back to start" : "Back";
     show("quiz");
   }
+
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ICONS = {
+    save: icon("M12 3v12M7 10.5l5 5 5-5M4 20h16"),
+    share: icon("M12 15V3M7.5 7.5L12 3l4.5 4.5M7 11H5v10h14V11h-2"),
+    again: icon("M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 3.5v5h5"),
+    down: icon("M6 9l6 6 6-6")
+  };
 
   const home = g => g.cabin ? `Cabin ${g.cabin}` : "Camp Jupiter";
   const pos = v => `${50 + 50 * Math.max(-1, Math.min(1, v))}%`;
@@ -107,8 +116,6 @@
         <div class="num${g.cabin ? "" : " r"}" aria-label="${esc(home(g))}">${g.cabin || "CJ"}</div>
         <div><h1>${esc(g.name)}</h1><p class="kicker">${esc(g.domain)} · ${esc(home(g))} · ${a.pct}% match</p></div>
       </div>
-      <div class="row"><button class="go" id="save">Save as image</button><button class="ghost" id="share">Share</button></div>
-      <p class="small" id="shareMsg" role="status" style="margin:10px 0 0"></p>
       <p style="margin-top:16px">${esc(g.blurb)}</p>
       <div class="card">
         <h3>Why you fit</h3>
@@ -139,28 +146,47 @@
         ${reasonLine}
         ${romanLine}
       </div>
-      <details class="card"><summary>See every godly parent</summary><div class="rank">${rank}</div>
-        <p class="small" style="margin-top:14px">Cabins 2 and 8 belong to Hera and Artemis, who have no demigod children, so they never come up as results. Bellona, who is Roman only, shows up when you lean strongly Roman.</p></details>
-      <div class="row"><button class="go" id="again">Take it again</button><button class="ghost" id="review">Change an answer</button></div>`;
+      <div class="card">
+        <button class="drop" id="matches" aria-expanded="false" aria-controls="matchList">Your % match with every god${ICONS.down}</button>
+        <div class="peek" id="matchList"><div class="rank">${rank}</div>
+        <p class="small" style="margin-top:14px">Cabins 2 and 8 belong to Hera and Artemis, who have no demigod children, so they never come up as results. Bellona, who is Roman only, shows up when you lean strongly Roman.</p></div>
+      </div>
+      <div class="acts">
+        <button class="go" id="share">${ICONS.share}Share</button>
+        <button class="act" id="save"><i>${ICONS.save}</i>Save</button>
+        <button class="act" id="again"><i>${ICONS.again}</i>Retake</button>
+      </div>
+      <p class="small" id="shareMsg" role="status"></p>`;
+    cardReady = QuizShare.makeCard(summary).catch(() => null);
     show("result");
   }
 
-  async function openCard(btn) {
-    btn.disabled = true;
+  function openCard() {
     $("shareMsg").textContent = "";
-    try {
-      const r = summary, blob = await QuizShare.makeCard(r);
+    const r = summary;
+    cardReady.then(blob => {
       if (r !== summary || $("result").hidden) return; // moved on while it was drawing
+      if (!blob) { $("shareMsg").textContent = "Couldn't make the image in this browser. A screenshot will do the job."; return; }
       if (cardUrl) URL.revokeObjectURL(cardUrl);
       cardUrl = URL.createObjectURL(blob);
       $("cardImg").src = cardUrl;
       $("cardImg").alt = `My godly parent is ${r.name}. ${r.home}, ${r.pct}% match. Strongest traits: ${r.traits.join(", ")}. Runner-up: ${r.runnerUp}. Best camp fit: ${r.camp}.`;
       $("cardSave").href = cardUrl;
-      $("cardSave").download = `godly-parent-${r.name.toLowerCase()}.png`;
-      $("card").showModal();
-    } catch (e) {
-      $("shareMsg").textContent = "Couldn't make the image in this browser. A screenshot will do the job.";
-    } finally { btn.disabled = false; }
+      $("cardSave").download = QuizShare.fileName(r);
+      if (!$("card").open) $("card").showModal();
+    });
+  }
+
+  async function shareResult() {
+    const r = summary;
+    const msg = await QuizShare.share(r, await cardReady);
+    if (r === summary && !$("result").hidden) $("shareMsg").textContent = msg;
+  }
+
+  function toggleMatches() {
+    const open = $("matches").getAttribute("aria-expanded") !== "true";
+    $("matches").setAttribute("aria-expanded", open);
+    $("matchList").classList.toggle("peek", !open);
   }
 
   function render() {
@@ -186,10 +212,11 @@
     save();
   });
   $("result").addEventListener("click", e => {
-    if (e.target.id === "again") { state = { screen: "quiz", i: 0, answers: Array(N).fill(null) }; renderQuestion(); save(); }
-    if (e.target.id === "save") openCard(e.target);
-    if (e.target.id === "share") QuizShare.share(summary).then(m => { if (!$("result").hidden) $("shareMsg").textContent = m; });
-    if (e.target.id === "review") { state.i = N - 1; renderQuestion(); save(); }
+    if (e.target.closest("#matches, #matchList.peek")) return toggleMatches();
+    const id = e.target.closest("button")?.id;
+    if (id === "again") { state = { screen: "quiz", i: 0, answers: Array(N).fill(null) }; renderQuestion(); save(); }
+    if (id === "save") openCard();
+    if (id === "share") shareResult();
   });
 
   $("cardClose").addEventListener("click", () => $("card").close());
