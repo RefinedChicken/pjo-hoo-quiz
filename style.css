@@ -26,7 +26,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .q{font-size:clamp(23px,4.6vw,30px);margin:0 0 18px}
 .opts{display:grid;gap:10px}
 .opt{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid transparent;padding:14px 16px;min-height:56px;font-size:17px;line-height:1.35}
-.opt:hover{border-color:var(--fig)}
+/* Only where there is a real pointer: after a tap, phones keep "hovering" that spot on the next question. */
+@media(hover:hover) and (pointer:fine){.opt:hover{border-color:var(--fig)}}
 .opt[aria-pressed=true]{background:var(--fig);color:var(--bg)}
 .card{background:var(--panel);border-radius:18px;padding:20px;margin:18px 0}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
