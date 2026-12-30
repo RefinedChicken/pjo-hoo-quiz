@@ -5,6 +5,9 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const KEY = "pj-godly-parent-v1";
 
+  let summary = null; // what the current result says, for the card and share text
+  let cardUrl = "";
+
   let state = { screen: "start", i: 0, answers: Array(N).fill(null) };
 
   // Stable shuffled order for each question's answers, so position doesn't hint at anything.
@@ -73,7 +76,7 @@
       .map(p => T[p.k].label.toLowerCase()).join(" and ");
 
     const strong = Object.keys(u).sort((x, y) => Math.abs(u[y]) - Math.abs(u[x])).slice(0, 3)
-      .map(k => `<span>${esc(u[k] > 0 ? T[k].label : "Low " + T[k].label.toLowerCase())}</span>`).join("");
+      .map(k => u[k] > 0 ? T[k].label : "Low " + T[k].label.toLowerCase());
 
     // Best camp fit
     const C = D.camp, lean = camp.roman > 55 ? "roman" : camp.roman < 45 ? "greek" : "border";
@@ -93,12 +96,19 @@
     const max = list[0].pct;
     const rank = list.map(m => `<div><span>${esc(m.god.name)}</span><s style="width:${Math.max(4, (m.pct / max) * 100)}%"></s><em>${m.pct}%</em></div>`).join("");
 
+    summary = {
+      name: g.name, domain: g.domain, home: home(g), badge: String(g.cabin || "CJ"), pct: a.pct,
+      traits: strong, runnerUp: b.god.name, camp: campName
+    };
+
     $("result").innerHTML = `
       <p class="small">Your godly parent is most likely</p>
       <div class="top">
         <div class="num${g.cabin ? "" : " r"}" aria-label="${esc(home(g))}">${g.cabin || "CJ"}</div>
         <div><h1>${esc(g.name)}</h1><p class="kicker">${esc(g.domain)} · ${esc(home(g))} · ${a.pct}% match</p></div>
       </div>
+      <div class="row"><button class="go" id="save">Save as image</button><button class="ghost" id="share">Share</button></div>
+      <p class="small" id="shareMsg" role="status" style="margin:10px 0 0"></p>
       <p style="margin-top:16px">${esc(g.blurb)}</p>
       <div class="card">
         <h3>Why you fit</h3>
@@ -119,7 +129,7 @@
       <div class="card">
         <h3>Your answers overall</h3>
         <p class="small" style="margin:6px 0 4px">Your strongest traits</p>
-        <div class="chips">${strong}</div>
+        <div class="chips">${strong.map(s => `<span>${esc(s)}</span>`).join("")}</div>
         <p class="small" style="margin:18px 0 2px">Best camp fit</p>
         <h2 style="font-size:30px">${esc(campName)}</h2>
         <div class="ends" style="margin-top:10px"><span>Greek</span><span>Roman</span></div>
@@ -133,6 +143,24 @@
         <p class="small" style="margin-top:14px">Cabins 2 and 8 belong to Hera and Artemis, who have no demigod children, so they never come up as results. Bellona, who is Roman only, shows up when you lean strongly Roman.</p></details>
       <div class="row"><button class="go" id="again">Take it again</button><button class="ghost" id="review">Change an answer</button></div>`;
     show("result");
+  }
+
+  async function openCard(btn) {
+    btn.disabled = true;
+    $("shareMsg").textContent = "";
+    try {
+      const r = summary, blob = await QuizShare.makeCard(r);
+      if (r !== summary || $("result").hidden) return; // moved on while it was drawing
+      if (cardUrl) URL.revokeObjectURL(cardUrl);
+      cardUrl = URL.createObjectURL(blob);
+      $("cardImg").src = cardUrl;
+      $("cardImg").alt = `My godly parent is ${r.name}. ${r.home}, ${r.pct}% match. Strongest traits: ${r.traits.join(", ")}. Runner-up: ${r.runnerUp}. Best camp fit: ${r.camp}.`;
+      $("cardSave").href = cardUrl;
+      $("cardSave").download = `godly-parent-${r.name.toLowerCase()}.png`;
+      $("card").showModal();
+    } catch (e) {
+      $("shareMsg").textContent = "Couldn't make the image in this browser. A screenshot will do the job.";
+    } finally { btn.disabled = false; }
   }
 
   function render() {
@@ -159,8 +187,12 @@
   });
   $("result").addEventListener("click", e => {
     if (e.target.id === "again") { state = { screen: "quiz", i: 0, answers: Array(N).fill(null) }; renderQuestion(); save(); }
+    if (e.target.id === "save") openCard(e.target);
+    if (e.target.id === "share") QuizShare.share(summary).then(m => { if (!$("result").hidden) $("shareMsg").textContent = m; });
     if (e.target.id === "review") { state.i = N - 1; renderQuestion(); save(); }
   });
+
+  $("cardClose").addEventListener("click", () => $("card").close());
 
   function start(saved) {
     if (saved && Array.isArray(saved.answers) && saved.answers.length === N) state = saved;
